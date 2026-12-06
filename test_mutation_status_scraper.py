@@ -8,18 +8,19 @@ async def test_mutation_status_scraper():
         print("=== Testing Bhoomi Mutation Status Scraper ===")
         print("Input:")
         print("District: BENGALURU")
-        print("Taluk: BANGALORE-NORTH")
-        print("Hobli: DASANAPURA1")
-        print("Village: ADAKAMARANAHALLI")
-        print("Survey Number: 3")
+        print("Taluk: ANEKAL")
+        print("Hobli: SARJAPURA1")
+        print("Village: SARJAPURA")
+        print("Survey Number: 410")
+        print("Note: GIS Integration - Using Member 3 GIS resolved values")
         print()
 
         result = await scraper.fetch_mutation_status(
             district='BENGALURU',
-            taluk='BANGALORE-NORTH',
-            hobli='DASANAPURA1',
-            village='ADAKAMARANAHALLI',
-            survey_no='3'
+            taluk='ANEKAL',
+            hobli='SARJAPURA1',
+            village='SARJAPURA',
+            survey_no='410'
         )
         
         print("\n=== MUTATION STATUS DATA ===")

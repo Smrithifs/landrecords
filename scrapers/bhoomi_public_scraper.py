@@ -566,7 +566,7 @@ class BhoomiPublicScraper:
                     # DO NOT change language after Go - let it stay in Kannada to avoid interrupting ASP.NET lifecycle
                     
                     # Take screenshot after GO
-                    log_dir = "/Users/smrithis/Desktop/landrecords/logs/debug"
+                    log_dir = "/Users/smrithis/Desktop/landrecords/logs/sarjapura/bhoomi_public"
                     os.makedirs(log_dir, exist_ok=True)
                     await page.screenshot(path=f'{log_dir}/bhoomi_public_after_go.png')
                     print(f"Screenshot saved: {log_dir}/bhoomi_public_after_go.png")
@@ -972,7 +972,9 @@ class BhoomiPublicScraper:
                     
                     # Run Gemini extraction for comprehensive field data using both screenshots (always run, outside image processing block)
                     print("Running Gemini extraction for comprehensive field data...")
-                    gemini_output_path = f"{log_dir}/gemini_extraction.json"
+                    gemini_dir = "/Users/smrithis/Desktop/landrecords/logs/sarjapura/gemini_extraction"
+                    os.makedirs(gemini_dir, exist_ok=True)
+                    gemini_output_path = f"{gemini_dir}/gemini_extraction.json"
                     
                     # Use both search page screenshot and RTC form screenshot
                     search_page_screenshot = f"{log_dir}/bhoomi_public_after_fetch.png"

@@ -37,15 +37,20 @@ from scrapers.bhoomi_public_mutation_scraper import BhoomiPublicMutationScraper,
 async def main():
     parser = argparse.ArgumentParser(description="Bhoomi Mutation Scraper (any survey/village)")
     parser.add_argument("--district", default="BENGALURU", help="District name")
-    parser.add_argument("--taluk", default="BANGALORE-NORTH", help="Taluk name")
-    parser.add_argument("--hobli", default="DASANAPURA1", help="Hobli name")
-    parser.add_argument("--village", default="ADAKAMARANAHALLI", help="Village name")
-    parser.add_argument("--survey", default="3", help="Survey number")
+    parser.add_argument("--taluk", default="ANEKAL", help="Taluk name")
+    parser.add_argument("--hobli", default="SARJAPURA1", help="Hobli name")
+    parser.add_argument("--village", default="SARJAPURA", help="Village name")
+    parser.add_argument("--survey", default="410", help="Survey number")
+    # Note: GIS Integration - Using Member 3 GIS resolved values
     parser.add_argument("--limit", type=int, default=None, metavar="N",
                         help="Max number of mutation rows to process (default: all)")
+    parser.add_argument("--skip", default="1", metavar="IDX",
+                        help="Comma-separated table row indices to skip, 0-based (default: 1 = second row; use '' to skip none)")
     parser.add_argument("--headless", action="store_true",
                         help="Run browser in headless (invisible) mode")
     args = parser.parse_args()
+
+    skip_indices = [int(x) for x in args.skip.split(",") if x.strip() != ""] if args.skip else None
 
     scraper = BhoomiPublicMutationScraper()
 
@@ -59,6 +64,8 @@ async def main():
     print(f"  Survey   : {args.survey}")
     if args.limit:
         print(f"  Limit    : first {args.limit} entries only")
+    if skip_indices:
+        print(f"  Skip     : table row indices {skip_indices}")
     print(f"  Headless : {'yes' if args.headless else 'no'}")
     print("=" * 60)
     print()
@@ -70,9 +77,10 @@ async def main():
             hobli=args.hobli,
             village=args.village,
             survey_no=args.survey,
-            max_mutations=None,
+            max_mutations=args.limit,
             headless=args.headless,
             extract_details=True,
+            skip_indices=skip_indices,
         )
         print()
         print("=" * 60)

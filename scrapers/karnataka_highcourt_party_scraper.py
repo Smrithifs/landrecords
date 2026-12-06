@@ -21,25 +21,64 @@ from bs4 import BeautifulSoup
 
 
 OWNER_NAMES_FROM_MUTATIONS: List[Dict[str, str]] = [
-    # Each entry: raw_kannada (from mutation) + english for search
+    # Sarjapura owner names extracted from Bhoomi mutations (Survey 410)
+    {
+        "raw": "S. Akarsh S/o H.R.S. Reddy .",
+        "search_name": "S. Akarsh S/o H.R.S. Reddy",
+        "aliases": ["S. Akarsh", "Akarsh"],
+    },
+    {
+        "raw": "ಆಯಿಷಾ ಬೇಗಂ ಕೋಂ ಲೇ",
+        "search_name": "ಆಯಿಷಾ ಬೇಗಂ ಕೋಂ ಲೇ",
+        "aliases": ["Ayisha Begam", "Begam"],
+    },
+    {
+        "raw": "ಸೈಯದ್ ನಸೀರುದ್ದೀನ್",
+        "search_name": "ಸೈಯದ್ ನಸೀರುದ್ದೀನ್",
+        "aliases": ["Sayed Naseeruddin", "Naseeruddin"],
+    },
+    {
+        "raw": "ಎಸ್. ಆಕರ್ಷ್ ಬಿನ್ ಹೆಚ್. ಆರ್.ಎಸ್. ರೆಡ್ಡಿ .",
+        "search_name": "ಎಸ್. ಆಕರ್ಷ್ ಬಿನ್ ಹೆಚ್. ಆರ್.ಎಸ್. ರೆಡ್ಡಿ",
+        "aliases": ["S. Akarsh", "Akarsh"],
+    },
+    {
+        "raw": "ಡಿ.ವಿ.ಭುವನೇಶ್ ಬಿನ್ ಲೇ.ಎ.ವೀರಭದ್ರಯ್ಯ",
+        "search_name": "ಡಿ.ವಿ.ಭುವನೇಶ್ ಬಿನ್ ಲೇ.ಎ.ವೀರಭದ್ರಯ್ಯ",
+        "aliases": ["D.V. Bhuvanesh", "Bhuvanesh"],
+    },
+    {
+        "raw": "ಶಾಂತಮ್ಮ",
+        "search_name": "ಶಾಂತಮ್ಮ",
+        "aliases": ["Shantamma", "Shanthamma"],
+    },
+    {
+        "raw": "ಸಿಟಿ ಲೈಟ್ಸ್ ಎಸ್ಟೇಟ್ಸ್",
+        "search_name": "ಸಿಟಿ ಲೈಟ್ಸ್ ಎಸ್ಟೇಟ್ಸ್",
+        "aliases": ["City Lights Estates", "City Lights"],
+    },
+]
+
+# Dasanapura owner names (Adakamaranhalli, survey 3) from RTC/mutation records
+DASANAPURA_OWNER_NAMES: List[Dict[str, str]] = [
     {
         "raw": "ಗಾಳಿಹನುಮಯ್ಯ ಬಿನ್ ದಿವಂಗತ ಬೈಲಪ್ಪ .  . - ಸಂಬಂಧ :ಇತರೆ",
-        "search_name": "Gali Hanumayya",  # ಬಿನ್ ದಿವಂಗತ ಬೈಲಪ್ಪ  = s/o late Bailappa
+        "search_name": "Gali Hanumayya",
         "aliases": ["Gali Hanumayya", "Hanumayya Gali", "Hanumayya"],
     },
     {
         "raw": "ಮುನಿಕುಮಾರ್ ಬಿನ್ ಗಾಳಿಹನುಮಯ್ಯ .  . - ಸಂಬಂಧ :ಇತರೆ",
-        "search_name": "Munikumar Gali Hanumayya",  # ಬಿನ್ ಗಾಳಿಹನುಮಯ್ಯ = s/o Gali Hanumayya
+        "search_name": "Munikumar Gali Hanumayya",
         "aliases": ["Munikumar", "Munikumar G", "Munikumara"],
     },
     {
         "raw": "ಲಕ್ಷ್ಮಣಮೂರ್ತಿ  ಬಿನ್ ಗಾಳಿಹನುಮಯ್ಯ .  . - ಸಂಬಂಧ :ಇತರೆ",
-        "search_name": "Lakshmikanthamurthy  Gali Hanumayya",
+        "search_name": "Lakshmikanthamurthy Gali Hanumayya",
         "aliases": ["Lakshmikanthamurthy", "Lakshmikantha Murthy", "Lakshmikanthamurthy G"],
     },
     {
         "raw": "ಶ್ರೀಮತಿ.ಭಾಗ್ಯಲಕ್ಷ್ಮೀ D/o ಗಾಳಿಹನುಮಯ್ಯ .  . - ಸಂಬಂಧ :ಇತರೆ",
-        "search_name": "Bhagyalakshmi Gali Hanumayya",  # D/o = daughter of
+        "search_name": "Bhagyalakshmi Gali Hanumayya",
         "aliases": ["Bhagyalakshmi", "Smt Bhagyalakshmi", "Bhagyalaxmi"],
     },
 ]
@@ -73,8 +112,10 @@ class KarnatakaHCPartyScraper:
     BASE_URL = "https://judiciary.karnataka.gov.in/casemenu.php"
 
     def __init__(self):
-        self.log_dir = "/Users/smrithis/Desktop/landrecords/logs/debug"
-        self.output_dir = os.path.join(self.log_dir, "karnataka_highcourt")
+        self.log_dir = "/Users/smrithis/Desktop/landrecords/logs/sarjapura"
+        self.output_dir = os.path.join(self.log_dir, "highcourt")
+        self._captcha_done = False  # set True after first successful captcha this session
+        self._captcha_once_enabled = False  # only skip captcha on later searches if enabled
         os.makedirs(self.log_dir, exist_ok=True)
         os.makedirs(self.output_dir, exist_ok=True)
 
@@ -91,6 +132,13 @@ class KarnatakaHCPartyScraper:
             if s:
                 cleaned.append(s)
         return "__".join(cleaned) if cleaned else "unknown"
+
+    @staticmethod
+    def _clean_party_name(name: str) -> str:
+        """Strip punctuation (#, ., /, etc.) — party name field takes names only."""
+        name = re.sub(r"(?i)\b[A-Za-z]\s*/\s*o\b", " ", str(name))  # drop S/o, D/o, W/o
+        cleaned = re.sub(r"[^A-Za-z0-9\u0C80-\u0CFF\s-]", " ", name)
+        return re.sub(r"\s+", " ", cleaned).strip()
 
     async def _match_option(self, page: Page, selector: str, target: str) -> Optional[str]:
         def norm(s: str) -> str:
@@ -318,6 +366,66 @@ class KarnatakaHCPartyScraper:
         return False
 
     # ------------------------------------------------------------------
+    # Captcha handling: mode C — submit WITHOUT captcha (post-first-search)
+    # ------------------------------------------------------------------
+    async def _submit_without_captcha(self, page: Page, search_label: str, timeout_s: int = 30) -> str:
+        """
+        Click Submit directly without entering a captcha.
+        Returns 'OK' if results render, 'BAD_CAPTCHA' if the server rejects,
+        'TIMEOUT' if nothing is detected within timeout_s.
+        """
+        FS = FIELD_SELECTORS
+        print(f"\n  🔓 {search_label}: captcha already solved this session — submitting without captcha ...")
+        submit_btn = await page.query_selector(FS["submit_btn"])
+        if not submit_btn:
+            print("  ⚠️  Submit button not found")
+            return "NO_BUTTON"
+        try:
+            await submit_btn.click()
+        except Exception:
+            try:
+                await submit_btn.evaluate("e => e.click()")
+            except Exception as e:
+                print(f"  ⚠️  Submit click failed: {e}")
+                return "NO_BUTTON"
+        print("  [submit] clicked (no captcha)")
+
+        deadline = asyncio.get_event_loop().time() + timeout_s
+        while asyncio.get_event_loop().time() < deadline:
+            try:
+                status = await page.evaluate(
+                    """() => {
+                        const det = document.getElementById('det');
+                        const cdet = document.getElementById('casedet');
+                        const detShown = det && !det.classList.contains('display');
+                        const cdetShown = cdet && !cdet.classList.contains('display');
+                        const detContent = (det && det.innerHTML || '').trim();
+                        const cdetContent = (cdet && cdet.innerHTML || '').trim();
+                        const bodyText = document.body ? document.body.innerText || '' : '';
+                        const hasResult =
+                            (detShown && detContent.length > 40) ||
+                            (cdetShown && cdetContent.length > 40) ||
+                            /Case Details|Petitoner|Respondent|Case Number|Showing|Case No|Filing Date|STATUS|Next Date|Bench|Subject|No Record|No record|Record not found|RECORDS NOT FOUND/i.test(bodyText) ||
+                            (document.querySelector('table') && (detShown || cdetShown));
+                        const captchaErr = /Invalid Captcha|Captcha Mismatch|captcha.*incorrect|wrong captcha|Please Enter Captcha|Enter Captcha/i.test(bodyText);
+                        if (hasResult) return 'OK';
+                        if (captchaErr) return 'BAD_CAPTCHA';
+                        return '';
+                    }"""
+                )
+                if status == "OK":
+                    print("  ✅ Results rendered without captcha")
+                    return "OK"
+                if status == "BAD_CAPTCHA":
+                    print("  ⚠️  Server still requires captcha for this submission")
+                    return "BAD_CAPTCHA"
+            except Exception:
+                pass
+            await asyncio.sleep(1.0)
+        print(f"  ⏱️  No result/captcha-error detected within {timeout_s}s — proceeding to extraction anyway")
+        return "TIMEOUT"
+
+    # ------------------------------------------------------------------
     # Result extraction
     # ------------------------------------------------------------------
     async def _extract_results(self, page: Page, search_ctx: Dict[str, Any]) -> Dict[str, Any]:
@@ -455,6 +563,7 @@ class KarnatakaHCPartyScraper:
         captcha_mode: Optional[str] = "browser",
     ) -> Tuple[bool, Optional[Dict[str, Any]]]:
         label = f"owner={attempt_alias}, case_type={case_type}"
+        attempt_alias = self._clean_party_name(attempt_alias)
 
         # Always start from the party-name page (navigate fresh)
         print(f"\n▶️  {label}")
@@ -598,10 +707,21 @@ class KarnatakaHCPartyScraper:
             "filing_to": TO_DATE,
         }
         captcha_mode = (captcha_mode or "browser").lower()
-        if captcha_mode == "terminal":
-            submitted = await self._handle_captcha_submit(page, label)
-        else:
-            submitted = await self._wait_for_browser_submit(page, label)
+        submitted = False
+        if self._captcha_once_enabled and self._captcha_done:
+            status = await self._submit_without_captcha(page, label)
+            if status in ("OK", "TIMEOUT"):
+                submitted = True
+            else:
+                # Server rejected the captcha-less submit — fall back to manual entry
+                self._captcha_done = False
+        if not submitted:
+            if captcha_mode == "terminal":
+                submitted = await self._handle_captcha_submit(page, label)
+            else:
+                submitted = await self._wait_for_browser_submit(page, label)
+            if submitted and self._captcha_once_enabled:
+                self._captcha_done = True
         if not submitted:
             # Save empty placeholder result
             result = {
@@ -643,10 +763,12 @@ class KarnatakaHCPartyScraper:
         owners: Optional[List[Dict[str, str]]] = None,
         use_aliases: bool = True,
         captcha_mode: Optional[str] = "browser",
+        captcha_once: bool = False,
         max_searches: Optional[int] = None,
     ) -> Dict[str, Any]:
         case_types = case_types or CASE_TYPES_IN_ORDER
         owners = owners or OWNER_NAMES_FROM_MUTATIONS
+        self._captcha_once_enabled = captcha_once
 
         summary: Dict[str, Any] = {
             "started_at": datetime.now().isoformat(),
@@ -672,18 +794,39 @@ class KarnatakaHCPartyScraper:
             page = await context.new_page()
             try:
                 stop_early = False
+                # Precompute name attempts per owner, then iterate in rounds:
+                # round 0 = every owner's PRIMARY name across all case types,
+                # round 1+ = alias variants. This spreads early searches across
+                # different mutation names instead of exhausting one owner's aliases.
+                owner_attempts = []
                 for owner in owners:
+                    # English names only — drop any name containing Kannada script
+                    raw_attempts = [owner["search_name"]]
+                    if use_aliases and owner.get("aliases"):
+                        raw_attempts += owner.get("aliases") or []
+                    attempts = []
+                    for a in raw_attempts:
+                        if a and not re.search(r"[\u0C80-\u0CFF]", a) and a not in attempts:
+                            attempts.append(a)
+                    if attempts:
+                        owner_attempts.append((owner, attempts))
+                    else:
+                        print(f"   ⚠️  No English name for '{owner['search_name']}' — skipping owner")
+                max_rounds = max((len(a) for _, a in owner_attempts), default=0)
+
+                for round_idx in range(max_rounds):
                     if stop_early:
                         break
-                    attempts = [owner["search_name"]]
-                    if use_aliases and owner.get("aliases"):
-                        for alias in owner["aliases"]:
-                            if alias and alias not in attempts:
-                                attempts.append(alias)
                     for case_type in case_types:
                         if stop_early:
                             break
-                        for alias_idx, alias in enumerate(attempts):
+                        for owner, attempts in owner_attempts:
+                            if stop_early:
+                                break
+                            if round_idx >= len(attempts):
+                                continue
+                            alias_idx = round_idx
+                            alias = attempts[round_idx]
                             if max_searches is not None and len(summary["searches"]) >= max_searches:
                                 print(f"\n🛑  Reached max_searches={max_searches} — stopping run.")
                                 stop_early = True

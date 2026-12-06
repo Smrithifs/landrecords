@@ -10,6 +10,9 @@ What it does:
   4. Search for owner name
   5. If found, click "draft ekATHA"
   6. Extract and save details
+
+Note: This scraper uses owner names from mutation records, not GIS location parameters.
+      Run mutation scraper first to get owner names, then run this for eSwathu searches.
 """
 import sys, os, argparse, asyncio, json
 sys.path.insert(0, '/Users/smrithis/Desktop/landrecords')
@@ -53,7 +56,7 @@ async def main():
             print(f"        aliases: {', '.join(o['aliases'])}")
         print(f"        (Kannada source: {o['raw'][:70]})")
     print()
-    print(f"  Output dir       : /Users/smrithis/Desktop/landrecords/logs/debug/eswathu_ekatha/")
+    print(f"  Output dir       : /Users/smrithis/Desktop/landrecords/logs/sarjapura/eswathu_ekatha/")
     print("=" * 70)
 
     if not owners:

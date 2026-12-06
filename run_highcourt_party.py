@@ -21,6 +21,9 @@ What it does:
   5. Auto-resets the form (navigates back to casemenu.php) and proceeds to next search.
      By default stops after --max-searches searches.
 
+Note: This scraper uses owner names from mutation records, not GIS location parameters.
+      Run mutation scraper first to get owner names, then run this for court case searches.
+
 First dry run (no browser) prints the full plan:
   python3 run_highcourt_party.py --dry-run
 
@@ -36,7 +39,8 @@ Actually run (10 searches):
 import sys, os, argparse, asyncio, json
 sys.path.insert(0, '/Users/smrithis/Desktop/landrecords')
 from scrapers.karnataka_highcourt_party_scraper import (
-    KarnatakaHCPartyScraper, OWNER_NAMES_FROM_MUTATIONS, CASE_TYPES_IN_ORDER,
+    KarnatakaHCPartyScraper, OWNER_NAMES_FROM_MUTATIONS, DASANAPURA_OWNER_NAMES,
+    CASE_TYPES_IN_ORDER,
     BENCH, BENCH_LABEL, FROM_DATE, TO_DATE, PET_RES_SELECTION, PET_RES_LABEL,
 )
 
@@ -49,12 +53,16 @@ async def main():
                         help="Run only these case types. Repeat flag for multiple. (default: all 7)")
     parser.add_argument("--owner", action="append", dest="owners", metavar="NAME",
                         help="Run only these owner search-names. Repeat flag for multiple.")
+    parser.add_argument("--name-set", choices=["sarjapura", "dasanapura", "all"], default="sarjapura",
+                        help="Which mutation owner-name set to search (default: sarjapura)")
     parser.add_argument("--no-aliases", action="store_true",
                         help="Don't try alias variants of each owner name")
     parser.add_argument("--headless", action="store_true",
                         help="Run browser hidden (not recommended — you need to see the captcha)")
     parser.add_argument("--captcha-mode", choices=["browser", "terminal"], default="browser",
                         help="Where captcha is entered: 'browser' = you type in Chrome (default), 'terminal' = you type digits in this terminal")
+    parser.add_argument("--captcha-once", action="store_true",
+                        help="Ask for captcha only on the first search; later searches submit without it (falls back to prompt if rejected)")
     parser.add_argument("--max-searches", type=int, default=10,
                         help="Stop after N searches. Use 0 to run all planned searches. (default: 10)")
     args = parser.parse_args()
@@ -66,7 +74,12 @@ async def main():
         print(f"[WARN] Unknown case type(s): {unknown_ct}. Known: {CASE_TYPES_IN_ORDER}")
 
     # Filter owners
-    owners = OWNER_NAMES_FROM_MUTATIONS[:]
+    name_sets = {
+        "sarjapura": OWNER_NAMES_FROM_MUTATIONS,
+        "dasanapura": DASANAPURA_OWNER_NAMES,
+        "all": OWNER_NAMES_FROM_MUTATIONS + DASANAPURA_OWNER_NAMES,
+    }
+    owners = name_sets[args.name_set][:]
     if args.owners:
         want = [n.lower() for n in args.owners]
         filtered = []
@@ -95,6 +108,7 @@ async def main():
     print(f"  Captcha mode     : {cap_mode_label}")
     print(f"  Max searches     : {max_flag or total_searches}  (planned ~{total_searches})")
     print()
+    print(f"  Name set         : {args.name_set} ({len(owners)} owners)")
     print(f"  Case types ({len(case_types)})  : {', '.join(case_types)}")
     print()
     print(f"  Owners ({len(owners)}):")
@@ -104,7 +118,7 @@ async def main():
             print(f"        aliases: {', '.join(o['aliases'])}")
         print(f"        (Kannada source: {o['raw'][:70]})")
     print()
-    print(f"  Output dir       : /Users/smrithis/Desktop/landrecords/logs/debug/karnataka_highcourt/")
+    print(f"  Output dir       : /Users/smrithis/Desktop/landrecords/logs/sarjapura/highcourt/")
     print("=" * 70)
 
     if args.dry_run:
@@ -120,8 +134,8 @@ async def main():
             "use_aliases": not args.no_aliases,
             "approx_total_searches": total_searches,
         }
-        os.makedirs("/Users/smrithis/Desktop/landrecords/logs/debug/karnataka_highcourt", exist_ok=True)
-        out = "/Users/smrithis/Desktop/landrecords/logs/debug/karnataka_highcourt/SEARCH_PLAN.json"
+        os.makedirs("/Users/smrithis/Desktop/landrecords/logs/sarjapura/highcourt", exist_ok=True)
+        out = "/Users/smrithis/Desktop/landrecords/logs/sarjapura/highcourt/SEARCH_PLAN.json"
         with open(out, "w", encoding="utf-8") as f:
             json.dump(plan, f, indent=2, ensure_ascii=False)
         print(f"\n✅ Dry run complete — plan saved to {out}")
@@ -139,6 +153,7 @@ async def main():
             owners=owners,
             use_aliases=not args.no_aliases,
             captcha_mode=args.captcha_mode,
+            captcha_once=args.captcha_once,
             max_searches=max_flag,
         )
     finally:

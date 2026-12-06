@@ -18,27 +18,42 @@ from playwright.async_api import (
 from bs4 import BeautifulSoup
 
 
-# Owner names from mutation records
+# Owner names from mutation records - Sarjapura (Survey 410)
 OWNER_NAMES_FROM_MUTATIONS: List[Dict[str, str]] = [
     {
-        "raw": "ಗಾಳಿಹನುಮಯ್ಯ ಬಿನ್ ದಿವಂಗತ ಬೈಲಪ್ಪ .  . - ಸಂಬಂಧ :ಇತರೆ",
-        "search_name": "Gali Hanumayya",
-        "aliases": ["Gali Hanumayya", "Hanumayya Gali", "Hanumayya"],
+        "raw": "S. Akarsh S/o H.R.S. Reddy .",
+        "search_name": "S. Akarsh S/o H.R.S. Reddy",
+        "aliases": ["S. Akarsh", "Akarsh"],
     },
     {
-        "raw": "ಮುನಿಕುಮಾರ್ ಬಿನ್ ಗಾಳಿಹನುಮಯ್ಯ .  . - ಸಂಬಂಧ :ಇತರೆ",
-        "search_name": "Munikumar Gali Hanumayya",
-        "aliases": ["Munikumar", "Munikumar G", "Munikumara"],
+        "raw": "ಆಯಿಷಾ ಬೇಗಂ ಕೋಂ ಲೇ",
+        "search_name": "ಆಯಿಷಾ ಬೇಗಂ ಕೋಂ ಲೇ",
+        "aliases": ["Ayisha Begam", "Begam"],
     },
     {
-        "raw": "ಲಕ್ಷ್ಮಣಮೂರ್ತಿ  ಬಿನ್ ಗಾಳಿಹನುಮಯ್ಯ .  . - ಸಂಬಂಧ :ಇತರೆ",
-        "search_name": "Lakshmikanthamurthy  Gali Hanumayya",
-        "aliases": ["Lakshmikanthamurthy", "Lakshmikantha Murthy", "Lakshmikanthamurthy G"],
+        "raw": "ಸೈಯದ್ ನಸೀರುದ್ದೀನ್",
+        "search_name": "ಸೈಯದ್ ನಸೀರುದ್ದೀನ್",
+        "aliases": ["Sayed Naseeruddin", "Naseeruddin"],
     },
     {
-        "raw": "ಶ್ರೀಮತಿ.ಭಾಗ್ಯಲಕ್ಷ್ಮೀ D/o ಗಾಳಿಹನುಮಯ್ಯ .  . - ಸಂಬಂಧ :ಇತರೆ",
-        "search_name": "Bhagyalakshmi Gali Hanumayya",
-        "aliases": ["Bhagyalakshmi", "Smt Bhagyalakshmi", "Bhagyalaxmi"],
+        "raw": "ಎಸ್. ಆಕರ್ಷ್ ಬಿನ್ ಹೆಚ್. ಆರ್.ಎಸ್. ರೆಡ್ಡಿ .",
+        "search_name": "ಎಸ್. ಆಕರ್ಷ್ ಬಿನ್ ಹೆಚ್. ಆರ್.ಎಸ್. ರೆಡ್ಡಿ",
+        "aliases": ["S. Akarsh", "Akarsh"],
+    },
+    {
+        "raw": "ಡಿ.ವಿ.ಭುವನೇಶ್ ಬಿನ್ ಲೇ.ಎ.ವೀರಭದ್ರಯ್ಯ",
+        "search_name": "ಡಿ.ವಿ.ಭುವನೇಶ್ ಬಿನ್ ಲೇ.ಎ.ವೀರಭದ್ರಯ್ಯ",
+        "aliases": ["D.V. Bhuvanesh", "Bhuvanesh"],
+    },
+    {
+        "raw": "ಶಾಂತಮ್ಮ",
+        "search_name": "ಶಾಂತಮ್ಮ",
+        "aliases": ["Shantamma", "Shanthamma"],
+    },
+    {
+        "raw": "ಸಿಟಿ ಲೈಟ್ಸ್ ಎಸ್ಟೇಟ್ಸ್",
+        "search_name": "ಸಿಟಿ ಲೈಟ್ಸ್ ಎಸ್ಟೇಟ್ಸ್",
+        "aliases": ["City Lights Estates", "City Lights"],
     },
 ]
 
@@ -73,7 +88,7 @@ class EswathuEkathaScraper:
 
     def __init__(self):
         self.log_dir = "/Users/smrithis/Desktop/landrecords/logs/debug"
-        self.output_dir = os.path.join(self.log_dir, "eswathu_ekatha")
+        self.output_dir = os.path.join(self.log_dir, "dasanapura/eswathu_ekatha")
         self.downloads_dir = os.path.join(self.output_dir, "ekatha_downloads")
         os.makedirs(self.log_dir, exist_ok=True)
         os.makedirs(self.output_dir, exist_ok=True)
@@ -564,9 +579,9 @@ class EswathuEkathaScraper:
             "owner_key": self._safe(owner_entry["search_name"])[:40],
             "owner_raw_kannada": owner_entry["raw"],
             "district": "BENGALURU",
-            "taluk": "BENGALURU NORTH",
-            "panchayath": "DAASANAPURA",
-            "village": "DASANAPURA",
+            "taluk": "ANEKAL",
+            "panchayath": "SARJAPURA",
+            "village": "SARJAPURA",
         }
 
         try:

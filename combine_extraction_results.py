@@ -8,9 +8,9 @@ import json
 from pathlib import Path
 
 # Input files
-SCRAPER_OUTPUT = "logs/debug/bhoomi_public_result.json"
-GEMINI_OUTPUT = "logs/debug/gemini_extraction.json"
-COMBINED_OUTPUT = "logs/debug/combined_rtc_result.json"
+SCRAPER_OUTPUT = "logs/sarjapura/bhoomi_public/bhoomi_public_result.json"
+GEMINI_OUTPUT = "logs/sarjapura/gemini_extraction/gemini_extraction.json"
+COMBINED_OUTPUT = "logs/sarjapura/combined_rtc_result.json"
 
 def combine_results():
     """Combine scraper and Gemini extraction results."""

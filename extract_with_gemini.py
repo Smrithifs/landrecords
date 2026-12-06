@@ -25,7 +25,7 @@ IMAGE_PATHS = [
     "logs/debug/rtc_page.png",  # Default single image
     # Add more paths for multiple screenshots
 ]
-OUTPUT_PATH = "logs/debug/gemini_extraction.json"
+OUTPUT_PATH = "logs/sarjapura/gemini_extraction/gemini_extraction.json"
 
 def extract_rtc_with_gemini(image_paths=None):
     """Extract RTC details using Gemini Vision API from one or more images."""

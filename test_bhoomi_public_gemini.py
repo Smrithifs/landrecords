@@ -13,20 +13,20 @@ async def test_bhoomi_public_gemini():
         print("=== Testing Bhoomi Public Scraper with Gemini Extraction ===")
         print("Input:")
         print("District: BENGALURU")
-        print("Taluk: BANGALORE-NORTH")
-        print("Hobli: DASANAPURA1")
-        print("Village: ADAKAMARANAHALLI")
-        print("Survey Number: 3")
+        print("Taluk: ANEKAL")
+        print("Hobli: SARJAPURA1")
+        print("Village: SARJAPURA")
+        print("Survey Number: 410")
         print("Hissa Number: 1")
-        print("Note: This uses the public portal (no captcha) with Gemini extraction")
+        print("Note: GIS Integration - Using Member 3 GIS resolved values")
         print()
 
         result = await scraper.fetch_rtc(
             district='BENGALURU',
-            taluk='BANGALORE-NORTH',
-            hobli='DASANAPURA1',
-            village='ADAKAMARANAHALLI',
-            survey_no='3',
+            taluk='ANEKAL',
+            hobli='SARJAPURA1',
+            village='SARJAPURA',
+            survey_no='410',
             hissa_no='1'
         )
 

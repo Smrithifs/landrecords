@@ -44,8 +44,8 @@ class BhoomiPublicMutationScraper:
     def __init__(self):
         self.mr_url = "https://landrecords.karnataka.gov.in/Service11/MR_MutationExtract.aspx"
         self.log_dir = "/Users/smrithis/Desktop/landrecords/logs/debug"
-        self.mutations_dir = os.path.join(self.log_dir, "mutations")
-        self.court_orders_dir = os.path.join(self.log_dir, "court_orders")
+        self.mutations_dir = os.path.join(self.log_dir, "dasanapura/mutations")
+        self.court_orders_dir = os.path.join(self.log_dir, "dasanapura/court_orders")
         os.makedirs(self.log_dir, exist_ok=True)
         os.makedirs(self.mutations_dir, exist_ok=True)
         os.makedirs(self.court_orders_dir, exist_ok=True)
@@ -67,7 +67,9 @@ class BhoomiPublicMutationScraper:
 
     async def _match_dropdown_option(self, page, selector: str, target_text: str) -> Optional[str]:
         def normalize(s):
-            s = s.upper().strip()
+            if s is None:
+                raise ValueError(f"Cannot normalize None value for selector: {selector}")
+            s = str(s).upper().strip()
             s = s.replace(' (', '(').replace('( ', '(')
             s = s.replace(' )', ')').replace(') ', ')')
             s = re.sub(r'\s+', ' ', s)
@@ -494,6 +496,7 @@ class BhoomiPublicMutationScraper:
         max_mutations: Optional[int] = None,
         headless: bool = False,
         extract_details: bool = False,
+        skip_indices: Optional[List[int]] = None,
     ) -> Dict:
         async def _fetch():
             async with async_playwright() as p:
@@ -510,9 +513,18 @@ class BhoomiPublicMutationScraper:
                     mutation_rows = await self._extract_mutation_table(page)
                     print(f"\nTotal mutations found: {len(mutation_rows)}")
 
+                    # Track original table positions so Select links stay aligned
+                    link_indices = list(range(len(mutation_rows)))
+                    if skip_indices:
+                        skip_set = set(skip_indices)
+                        mutation_rows = [r for i, r in enumerate(mutation_rows) if i not in skip_set]
+                        link_indices = [i for i in link_indices if i not in skip_set]
+                        print(f"(Skipping table row indices: {sorted(skip_set)}; {len(mutation_rows)} remaining)")
+
                     if max_mutations is not None and max_mutations > 0:
                         original_count = len(mutation_rows)
                         mutation_rows = mutation_rows[:max_mutations]
+                        link_indices = link_indices[:max_mutations]
                         if len(mutation_rows) < original_count:
                             print(f"(Limiting to first {len(mutation_rows)} of {original_count} via max_mutations={max_mutations})")
 
@@ -543,7 +555,7 @@ class BhoomiPublicMutationScraper:
                     successes = 0
                     failures = 0
 
-                    for idx, row in enumerate(mutation_rows):
+                    for idx, (row, link_idx) in enumerate(zip(mutation_rows, link_indices)):
                         mr = str(row.get("mr_number") or "")
                         ty = str(row.get("transaction_year") or "")
                         tn = str(row.get("transaction_no") or "")
@@ -563,7 +575,7 @@ class BhoomiPublicMutationScraper:
                                     await self._navigate_back_to_list(page)
                                 try:
                                     sel_test = await page.query_selector_all('a:has-text("Select")')
-                                    if len(sel_test) < max(2, idx + 1):
+                                    if len(sel_test) < max(2, link_idx + 1):
                                         print("  Table not present after back-nav — re-filling form...")
                                         await page.goto(self.mr_url)
                                         await page.wait_for_load_state("networkidle")
@@ -587,10 +599,10 @@ class BhoomiPublicMutationScraper:
 
                         try:
                             select_links = await page.query_selector_all('a:has-text("Select")')
-                            if idx >= len(select_links):
-                                print(f"  WARNING: only {len(select_links)} Select links, need idx {idx}")
-                            assert idx < len(select_links), f"No Select link at index {idx}"
-                            link = select_links[idx]
+                            if link_idx >= len(select_links):
+                                print(f"  WARNING: only {len(select_links)} Select links, need idx {link_idx}")
+                            assert link_idx < len(select_links), f"No Select link at index {link_idx}"
+                            link = select_links[link_idx]
                             try:
                                 await link.scroll_into_view_if_needed()
                                 await link.click()

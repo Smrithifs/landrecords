@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karnataka Land Records - GIS Scraper</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 0;
+        }
+
+        .map-section {
+            height: 600px;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            padding: 30px;
+            background: #f8f9fa;
+            border-left: 1px solid #e0e0e0;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .info-card h3 {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .info-value {
+            color: #333;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-item.error {
+            border-left-color: #f44336;
+        }
+
+        .result-item.success {
+            border-left-color: #4caf50;
+        }
+
+        .result-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .result-status {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+            color: #1565c0;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .map-section {
+                height: 400px;
+            }
+
+            .sidebar {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🗺️ Karnataka Land Records GIS Scraper</h1>
+            <p>Click on the map to get coordinates and run property record scrapers</p>
+        </div>
+
+        <div class="main-content">
+            <div class="map-section">
+                <div id="map"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="instructions">
+                    <strong>📋 Instructions:</strong>
+                    <ul>
+                        <li>Click anywhere on the map in Karnataka</li>
+                        <li>Coordinates will be captured automatically</li>
+                        <li>Click "Run Full Workflow" to resolve location and run scrapers</li>
+                        <li>Results will appear in the sidebar</li>
+                    </ul>
+                </div>
+
+                <div class="info-card">
+                    <h3>📍 Selected Coordinates</h3>
+                    <div class="info-item">
+                        <span class="info-label">Latitude:</span>
+                        <span class="info-value" id="latitude">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Longitude:</span>
+                        <span class="info-value" id="longitude">-</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>🏛️ GIS Resolution</h3>
+                    <div class="info-item">
+                        <span class="info-label">District:</span>
+                        <span class="info-value" id="district">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Taluk:</span>
+                        <span class="info-value" id="taluk">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Hobli:</span>
+                        <span class="info-value" id="hobli">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Village:</span>
+                        <span class="info-value" id="village">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Survey No:</span>
+                        <span class="info-value" id="survey_no">-</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="runWorkflow" disabled>
+                    🚀 Run Full Workflow
+                </button>
+
+                <button class="btn btn-secondary" id="resolveLocation" disabled>
+                    📍 Resolve Location Only
+                </button>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p id="loadingText">Processing...</p>
+                </div>
+
+                <div class="results-section" id="resultsSection">
+                    <div class="section-title">📊 Results</div>
+                    <div id="results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map;
+        let marker;
+        let selectedCoordinates = null;
+
+        // Initialize map centered on Karnataka
+        function initMap() {
+            map = L.map('map').setView([15.3173, 75.7139], 8); // Center of Karnataka
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add click listener
+            map.on('click', function(event) {
+                handleMapClick(event.latlng);
+            });
+        }
+
+        function handleMapClick(latlng) {
+            selectedCoordinates = {
+                latitude: latlng.lat,
+                longitude: latlng.lng
+            };
+
+            // Update UI
+            document.getElementById('latitude').textContent = selectedCoordinates.latitude.toFixed(6);
+            document.getElementById('longitude').textContent = selectedCoordinates.longitude.toFixed(6);
+
+            // Enable buttons
+            document.getElementById('runWorkflow').disabled = false;
+            document.getElementById('resolveLocation').disabled = false;
+
+            // Add or update marker
+            if (marker) {
+                marker.setLatLng(latlng);
+            } else {
+                marker = L.marker(latlng).addTo(map);
+            }
+
+            // Clear previous results
+            document.getElementById('results').innerHTML = '';
+            clearGISInfo();
+        }
+
+        function clearGISInfo() {
+            document.getElementById('district').textContent = '-';
+            document.getElementById('taluk').textContent = '-';
+            document.getElementById('hobli').textContent = '-';
+            document.getElementById('village').textContent = '-';
+            document.getElementById('survey_no').textContent = '-';
+        }
+
+        function updateGISInfo(data) {
+            if (data.location) {
+                document.getElementById('district').textContent = data.location.district || '-';
+                document.getElementById('taluk').textContent = data.location.taluk || '-';
+                document.getElementById('hobli').textContent = data.location.hobli || '-';
+                document.getElementById('village').textContent = data.location.village || '-';
+            }
+            if (data.survey) {
+                document.getElementById('survey_no').textContent = data.survey.survey_no || '-';
+            }
+        }
+
+        function showLoading(show, text = 'Processing...') {
+            const loading = document.getElementById('loading');
+            document.getElementById('loadingText').textContent = text;
+            if (show) {
+                loading.classList.add('active');
+            } else {
+                loading.classList.remove('active');
+            }
+        }
+
+        function addResult(name, status, message = '') {
+            const resultsDiv = document.getElementById('results');
+            const resultItem = document.createElement('div');
+            resultItem.className = `result-item ${status === 'success' ? 'success' : status === 'error' ? 'error' : ''}`;
+
+            const statusIndicator = status === 'success' ? '✅' : status === 'error' ? '❌' : '⏳';
+
+            resultItem.innerHTML = `
+                <div class="result-name">${statusIndicator} ${name}</div>
+                <div class="result-status">${message}</div>
+            `;
+
+            resultsDiv.appendChild(resultItem);
+        }
+
+        async function resolveLocation() {
+            if (!selectedCoordinates) {
+                alert('Please select a location on the map first');
+                return;
+            }
+
+            showLoading(true, 'Resolving location via GIS...');
+            addResult('GIS Location Resolution', 'pending', 'Contacting Member 3 GIS service...');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/resolve-location', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(selectedCoordinates)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    updateGISInfo(data);
+                    addResult('GIS Location Resolution', 'success', `Resolved: ${data.location.district}, ${data.location.village}`);
+                } else {
+                    addResult('GIS Location Resolution', 'error', 'Failed to resolve location');
+                }
+            } catch (error) {
+                addResult('GIS Location Resolution', 'error', error.message);
+            }
+
+            showLoading(false);
+        }
+
+        async function runFullWorkflow() {
+            if (!selectedCoordinates) {
+                alert('Please select a location on the map first');
+                return;
+            }
+
+            showLoading(true, 'Running full workflow...');
+            document.getElementById('results').innerHTML = '';
+            addResult('Full Workflow', 'pending', 'Starting coordinate → GIS → scrapers pipeline...');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/full-workflow', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(selectedCoordinates)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update GIS info
+                    updateGISInfo(data.gis_resolution);
+
+                    addResult('GIS Resolution', 'success', 'Location and survey number resolved');
+
+                    // Show scraper results
+                    if (data.scraper_execution && data.scraper_execution.scraper_results) {
+                        data.scraper_execution.scraper_results.forEach(result => {
+                            const status = result.status === 'success' ? 'success' : 'error';
+                            const message = result.status === 'success'
+                                ? 'Completed successfully'
+                                : result.error || 'Failed';
+                            addResult(result.scraper_name, status, message);
+                        });
+                    }
+
+                    addResult('Full Workflow', 'success', 'Pipeline completed');
+                } else {
+                    addResult('Full Workflow', 'error', 'Workflow failed');
+                }
+            } catch (error) {
+                addResult('Full Workflow', 'error', error.message);
+            }
+
+            showLoading(false);
+        }
+
+        // Initialize map on load
+        document.addEventListener('DOMContentLoaded', initMap);
+
+        // Event listeners
+        document.getElementById('resolveLocation').addEventListener('click', resolveLocation);
+        document.getElementById('runWorkflow').addEventListener('click', runFullWorkflow);
+    </script>
+</body>
+</html>

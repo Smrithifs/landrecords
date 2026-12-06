@@ -8,21 +8,23 @@ async def test_public_mutation_scraper():
         print("=== Testing Bhoomi Public Mutation Register Scraper ===")
         print("Input:")
         print("District: BENGALURU")
-        print("Taluk: BANGALORE-NORTH")
-        print("Hobli: DASANAPURA1")
-        print("Village: ADAKAMARANAHALLI")
-        print("Survey Number: 3")
+        print("Taluk: ANEKAL")
+        print("Hobli: SARJAPURA1")
+        print("Village: SARJAPURA")
+        print("Survey Number: 410")
+        print("Note: GIS Integration - Using Member 3 GIS resolved values")
         print()
 
         result = await scraper.fetch_mutation(
             district='BENGALURU',
-            taluk='BANGALORE-NORTH',
-            hobli='DASANAPURA1',
-            village='ADAKAMARANAHALLI',
-            survey_no='3',
-            max_mutations=5,  # Process 5 mutations
+            taluk='ANEKAL',
+            hobli='SARJAPURA1',
+            village='SARJAPURA',
+            survey_no='410',
+            max_mutations=2,  # Process 2 mutations
             headless=False,
-            extract_details=True  # Get detailed previews with click and extraction
+            extract_details=True,  # Get detailed previews with click and extraction
+            skip_indices=[1],  # Skip the second mutation row in the table
         )
         
         print("\n=== MUTATION DATA ===")
